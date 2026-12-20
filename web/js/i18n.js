@@ -85,7 +85,7 @@ const T = {
     deadzone: 'Centre dead zone',
     done_title: 'All set',
     done_hid: 'Your {0} is now a game controller. Start Recharge and drive. It also works in other games that take a game controller.',
-    done_serial: 'Leave the {0} plugged in and start Recharge. The game finds the board and reads your transmitter.',
+    done_serial: 'Close this page and leave the {0} plugged in (only one program can use its port). In Recharge, open Settings > Controls > Wheel / RC once: the game finds the board, reads your transmitter and connects to it by itself from then on.',
     done_again: 'Set up another board',
     hid_test: 'Game controller check',
     hid_test_body: 'Move the wheel: the bars below come from the computer\'s game controller view, not from the board.',
@@ -200,7 +200,7 @@ const T = {
     deadzone: 'Orta ölü bölge',
     done_title: 'Hazır',
     done_hid: '{0} artık bir oyun kolu. Recharge\'ı aç ve sür. Oyun kolu destekleyen başka oyunlarda da çalışır.',
-    done_serial: '{0} takılı kalsın ve Recharge\'ı aç. Oyun kartı bulur ve kumandanı okur.',
+    done_serial: 'Bu sayfayı kapat, {0} takılı kalsın (portunu aynı anda tek program kullanabilir). Recharge\'da bir kez Ayarlar > Kontroller > Direksiyon / RC\'yi aç: oyun kartı bulur, kumandanı okur ve sonraki açılışlarda kendiliğinden bağlanır.',
     done_again: 'Başka bir kart kur',
     hid_test: 'Oyun kolu kontrolü',
     hid_test_body: 'Direksiyonu oynat: aşağıdaki çubuklar karttan değil, bilgisayarın oyun kolu görünümünden geliyor.',
@@ -233,11 +233,40 @@ const T = {
   },
 };
 
-let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('rc.lang') || ((navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr' : 'en');
+// Languages of the game. en and tr live above; the others load from lang/<code>.js when picked.
+export const LANGS = [
+  ['en', 'English'], ['tr', 'Türkçe'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano'],
+  ['pt', 'Português'], ['pl', 'Polski'], ['cs', 'Čeština'], ['hu', 'Magyar'], ['ru', 'Русский'], ['uk', 'Українська'],
+  ['ar', 'العربية'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '简体中文'], ['zh-Hant', '繁體中文'],
+];
+const V = 10; // cache buster for lang/*.js, keep in step with index.html
+const CODES = LANGS.map((l) => l[0]);
+
+function guess() {
+  for (const raw of navigator.languages || [navigator.language || 'en']) {
+    const n = raw.toLowerCase();
+    if (n.startsWith('zh')) return /hant|tw|hk|mo/.test(n) ? 'zh-Hant' : 'zh';
+    const base = n.split('-')[0];
+    if (CODES.includes(base)) return base;
+  }
+  return 'en';
+}
+
+let lang = 'en';
+async function load(code) {
+  if (!CODES.includes(code)) code = 'en';
+  if (!T[code]) {
+    try { T[code] = (await import(`./lang/${code}.js?v=${V}`)).default; } catch { code = 'en'; }
+  }
+  lang = code;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+}
+await load(new URLSearchParams(location.search).get('lang') || localStorage.getItem('rc.lang') || guess());
 
 export function t(key, ...args) {
   const s = (T[lang] && T[lang][key]) ?? T.en[key] ?? key;
   return s.replace(/\{(\d)\}/g, (_, i) => args[+i] ?? '');
 }
 export function getLang() { return lang; }
-export function toggleLang() { lang = lang === 'tr' ? 'en' : 'tr'; localStorage.setItem('rc.lang', lang); document.documentElement.lang = lang; }
+export async function setLang(code) { await load(code); localStorage.setItem('rc.lang', lang); }

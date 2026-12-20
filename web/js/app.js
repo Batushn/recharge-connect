@@ -1,8 +1,8 @@
 // Recharge Connect: the setup wizard. MIT licence.
-import { t, toggleLang, getLang } from './i18n.js?v=8';
-import { BOARDS, FAMILIES, RECEIVERS, MODES, supports, wiringSvg, maxChannels } from './boards.js?v=8';
-import { flashBoard, requestBootPort, touch1200, canWriteDrive, copyToDrive, download } from './flash.js?v=8';
-import { Device } from './device.js?v=8';
+import { t, setLang, getLang, LANGS } from './i18n.js?v=10';
+import { BOARDS, FAMILIES, RECEIVERS, MODES, supports, wiringSvg, maxChannels } from './boards.js?v=10';
+import { flashBoard, requestBootPort, touch1200, canWriteDrive, copyToDrive, download } from './flash.js?v=10';
+import { Device } from './device.js?v=10';
 
 const FW_VERSION = '1.1.0';
 const STEPS = ['start', 'board', 'rx', 'wiring', 'flash', 'test', 'cal', 'done'];
@@ -47,7 +47,7 @@ function renderStepper() {
   el.innerHTML = STEPS.map((s, i) => {
     const cur = s === S.step, done = STEPS.indexOf(S.step) > i, ok = canEnter(s);
     return `<li><button class="stp${cur ? ' cur' : ''}${done ? ' done' : ''}" data-go="${s}" ${ok ? '' : 'disabled'}
-      ${cur ? 'aria-current="step"' : ''}><span class="n">${done ? '' : i + 1}</span><span class="l">${t('step_' + s)}</span></button></li>`;
+      ${cur ? 'aria-current="step"' : ''}><span class="n">${done ? '' : i + 1}</span><span class="l${t('step_' + s).length > 10 ? ' long' : ''}">${t('step_' + s)}</span></button></li>`;
   }).join('');
 }
 
@@ -62,7 +62,9 @@ function renderNav() {
 function render(dir = 0) {
   document.title = `${t('step_' + S.step)} · Recharge Connect`;
   $('#tagline').textContent = t('tagline');
-  $('#lang').textContent = t('lang');
+  const ls = $('#lang');
+  if (!ls.options.length) ls.innerHTML = LANGS.map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('');
+  ls.value = getLang();
   $('#foot').textContent = t('footer');
   renderStepper();
   const main = $('#main');
@@ -79,7 +81,6 @@ function render(dir = 0) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]');
   if (b && !b.disabled) go(b.dataset.go);
-  if (e.target.closest('#lang')) { toggleLang(); render(); }
 });
 
 document.addEventListener('keydown', (e) => {
@@ -648,7 +649,7 @@ function padNav() {
 if (hasSerial) {
   navigator.serial.addEventListener('disconnect', (e) => { if (S.device?.port === e.target) { S.device = null; render(); } });
 }
-document.documentElement.lang = getLang();
+$('#lang').addEventListener('change', async (e) => { await setLang(e.target.value); render(); });
 
 // ?demo: a pretend board with a moving transmitter (preview the test and calibration steps without hardware).
 // #<step> opens a step directly when its earlier choices are known.

@@ -31,6 +31,10 @@ board, receiver, wiring, install, test, calibrate.
 
 - Linux: your user must be in the `dialout` group (`uucp` on Arch) to open serial ports.
 - Cheap Nano and Uno copies use the CH340 USB chip; Windows and macOS may need its driver.
+- In Recharge, boards without native USB are found while Settings > Controls > Wheel / RC is open (opening an unknown
+  serial port restarts an Arduino and could disturb other devices, so the game does not probe ports on its own). After
+  that the game remembers the port and connects at start-up. Close the setup page first: only one program can hold the
+  port.
 
 ## Run the page locally
 
@@ -43,8 +47,11 @@ python3 -m http.server 8000
 Web Serial only works on `https://` or `localhost`. Any static host works (GitHub Pages, Netlify, Cloudflare Pages):
 publish the `web/` folder.
 
-Preview without hardware: `http://localhost:8000/?demo` (a pretend board with a moving transmitter). `?lang=tr` or
-`?lang=en` picks the language.
+Preview without hardware: `http://localhost:8000/?demo` (a pretend board with a moving transmitter). `?lang=<code>` picks the language.
+
+The page speaks the game's 17 languages: English, Türkçe, Deutsch, Français, Español, Italiano, Português, Polski,
+Čeština, Magyar, Русский, Українська, العربية, 日本語, 한국어, 简体中文 and 繁體中文. English and Turkish are in
+`web/js/i18n.js`, the rest in `web/js/lang/<code>.js` (same keys as `en`). It picks the browser's language the first time.
 
 ## Repository
 

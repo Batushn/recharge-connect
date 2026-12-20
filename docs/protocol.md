@@ -36,6 +36,11 @@ at once).
 Steering and throttle are the channels in the `X` line (`a0`, `a1`); the setup page writes the player's choice there.
 The HID axes follow the same map: X steering, Y throttle.
 
+Recharge does this itself: unknown ports are probed only while the player looks at
+the Wheel / RC settings, a port that does not answer is left alone until it is unplugged, and ports of boards with
+native USB (`32u4`, `esp32s2`, `esp32s3`, `rp2040`) are closed again because their game controller is read instead.
+Each board becomes a virtual game controller with the HID report's axes and buttons.
+
 ## Game controller (HID) report
 
 Boards with native USB also show up as a game controller with 8 axes (Pico: 6, no slider and dial) and 32 buttons.
