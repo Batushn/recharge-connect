@@ -280,3 +280,4 @@ main > .tip { max-width: 760px; }
 [dir=rtl] .btn, [dir=rtl] h1, [dir=rtl] h2, [dir=rtl] h3, [dir=rtl] .stp { letter-spacing: 0; }
 .stp .l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stp .l.long { font-size: 18px; letter-spacing: 0; }
+:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
