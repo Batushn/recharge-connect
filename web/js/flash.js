@@ -64,10 +64,11 @@ class Link {
     return this.buf.splice(0, n);
   }
   async resetPulse() {
+    // Same timing as avrdude: the board resets when DTR/RTS are asserted again.
     await this.port.setSignals({ dataTerminalReady: false, requestToSend: false });
-    await sleep(120);
+    await sleep(250);
     await this.port.setSignals({ dataTerminalReady: true, requestToSend: true });
-    await sleep(40);
+    await sleep(50);
   }
 }
 
@@ -88,11 +89,19 @@ async function flashV1(port, image, baud, onProgress, log) {
   await link.open(baud);
   try {
     let synced = false;
+    // Some clone boards take half a second before their bootloader listens. Sync bytes sent too early arrive
+    // broken, and Optiboot answers a broken command by jumping to the old sketch. So ask slowly (one sync, wait up
+    // to 300 ms), then sync once more to make sure no late answer is left in the stream.
     for (let attempt = 0; attempt < 3 && !synced; attempt++) {
       await link.resetPulse();
-      for (let i = 0; i < 8 && !synced; i++) {
+      link.drain();
+      for (let i = 0; i < 5 && !synced; i++) {
+        try { await v1Cmd(link, [0x30], 0, 300); synced = true; } catch (_) { link.drain(); }
+      }
+      if (synced) {
+        await sleep(20);
         link.drain();
-        try { await v1Cmd(link, [0x30], 0, 120); synced = true; } catch (_) { await sleep(30); }
+        try { await v1Cmd(link, [0x30], 0, 300); } catch (_) { synced = false; }
       }
     }
     if (!synced) throw new Error('nosync');

@@ -239,7 +239,7 @@ export const LANGS = [
   ['pt', 'Português'], ['pl', 'Polski'], ['cs', 'Čeština'], ['hu', 'Magyar'], ['ru', 'Русский'], ['uk', 'Українська'],
   ['ar', 'العربية'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '简体中文'], ['zh-Hant', '繁體中文'],
 ];
-const V = 11; // cache buster for lang/*.js, keep in step with index.html
+const V = 12; // cache buster for lang/*.js, keep in step with index.html
 const CODES = LANGS.map((l) => l[0]);
 
 function guess() {

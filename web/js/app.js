@@ -1,8 +1,8 @@
 // Recharge Connect: the setup wizard. MIT licence.
-import { t, setLang, getLang, LANGS } from './i18n.js?v=11';
-import { BOARDS, FAMILIES, RECEIVERS, MODES, supports, wiringSvg, maxChannels } from './boards.js?v=11';
-import { flashBoard, requestBootPort, touch1200, canWriteDrive, copyToDrive, download } from './flash.js?v=11';
-import { Device } from './device.js?v=11';
+import { t, setLang, getLang, LANGS } from './i18n.js?v=12';
+import { BOARDS, FAMILIES, RECEIVERS, MODES, supports, wiringSvg, maxChannels } from './boards.js?v=12';
+import { flashBoard, requestBootPort, touch1200, canWriteDrive, copyToDrive, download } from './flash.js?v=12';
+import { Device } from './device.js?v=12';
 
 const FW_VERSION = '1.1.0';
 const STEPS = ['start', 'board', 'rx', 'wiring', 'flash', 'test', 'cal', 'done'];
